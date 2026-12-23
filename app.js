@@ -21,7 +21,7 @@ if(!e.consent.checked)bad(e.consent,"لازم توافق على التواصل �
 box.hidden=!er.length;box.innerText=er.join("\n");if(er.length)return;
 var r=id(),n=e.name.value.trim();if(e.website.value)return done(r,n,false);
 var o={requestId:r,name:n,business:e.business.value.trim(),phone:ph,gov:e.gov.value,kind:e.kind.value,box:e.box.value,weight:e.weight.value,qty:qty,notes:e.notes.value.trim(),source:src};
-if(!C.API_URL)return done(r,n,true);
+if(!C.API_URL){if(location.hostname==="localhost")return done(r,n,true);box.textContent="استقبال الطلبات من الموقع لسه بيتجهز. كلمنا على واتساب ونسجل طلبك.";box.hidden=false;return}
 go.disabled=true;go.textContent="جاري الإرسال…";
 fetch(C.API_URL,{method:"POST",body:JSON.stringify({action:"quote",quote:o})}).then(function(x){return x.json()}).then(function(x){if(!x.ok)throw 0;done(r,n,false)}).catch(function(){go.disabled=false;go.textContent="ابعت الطلب";box.textContent="الطلب ماوصلش. جرّب تاني أو كلمنا على واتساب.";box.hidden=false})});
 })();
