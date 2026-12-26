@@ -51,3 +51,62 @@ fetch(C.API_URL,{method:"POST",body:JSON.stringify({action:"quote",quote:o})}).t
   }
   if (document.readyState === "complete") hit(); else window.addEventListener("load", hit);
 })();
+
+/* نافذة العروض: الصور من فولدر Drive، وإظهارها ومدة العرض من شيت «العروض». لا تحتاج تعديل الكود. */
+(function () {
+  var api = (window.ARJOON_CONFIG || {}).API_URL, box = document.getElementById("offers");
+  if (!box) return;
+  var stage = box.querySelector(".stage"), dots = box.querySelector(".dots"), btn = document.getElementById("offerBtn");
+  var imgs = [], cur = 0, secs = 4, timer = 0, hold = false, shown = "", gen = 0;
+  var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function empty() { clearInterval(timer); imgs = []; shown = ""; gen++; stage.textContent = ""; dots.textContent = ""; box.hidden = true; btn.hidden = false; }
+  function go(i) {
+    cur = i;
+    imgs.forEach(function (m, n) { m.classList.toggle("on", n === i); dots.children[n].setAttribute("aria-current", n === i); });
+  }
+  function play() {
+    clearInterval(timer);
+    if (imgs.length > 1 && !still) timer = setInterval(function () { if (!hold && !document.hidden) go((cur + 1) % imgs.length); }, secs * 1000);
+  }
+  function show(o) {
+    var key = JSON.stringify([o.seconds, o.images]);
+    if (key === shown) return;
+    if (!o.images.length) return empty();
+    shown = key; secs = o.seconds; var mine = ++gen;
+    // تحميل كل الصور أولاً حتى لا تظهر صورة فارغة أثناء التبديل
+    Promise.all(o.images.map(function (x) {
+      return new Promise(function (ok) {
+        var m = new Image(); m.alt = ""; m.referrerPolicy = "no-referrer";
+        m.onload = function () { ok(m); }; m.onerror = function () { ok(null); };
+        m.src = "https://lh3.googleusercontent.com/d/" + encodeURIComponent(x.id) + "=w1200?v=" + Number(x.v);
+      });
+    })).then(function (all) {
+      if (mine !== gen) return;
+      all = all.filter(Boolean);
+      if (!all.length) return empty();
+      // أي مقاس يصلح: النافذة تأخذ نسبة أطول صورة (بحد أقصى معقول)، والفراغ حول الباقي يُملأ بنسخة مموهة من نفس الصورة
+      var ratio = Math.min.apply(null, all.map(function (m) { return m.naturalWidth / m.naturalHeight; }));
+      stage.style.aspectRatio = Math.min(2.4, Math.max(0.8, ratio));
+      stage.textContent = ""; dots.textContent = "";
+      imgs = all.map(function (m, n) {
+        var s = document.createElement("span"), bg = m.cloneNode(); bg.className = "bg";
+        s.appendChild(bg); s.appendChild(m); stage.appendChild(s);
+        var b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "العرض " + (n + 1));
+        b.onclick = function () { go(n); play(); }; dots.appendChild(b);
+        return s;
+      });
+      dots.hidden = imgs.length < 2; box.classList.remove("wait"); box.hidden = false; btn.hidden = true; go(0); play();
+    });
+  }
+  box.addEventListener("mouseenter", function () { hold = true; });
+  box.addEventListener("mouseleave", function () { hold = false; });
+  box.addEventListener("focusin", function (e) { hold = e.target.matches(":focus-visible"); });
+  box.addEventListener("focusout", function () { hold = false; });
+  function load() {
+    fetch(api + "?action=offers").then(function (r) { return r.json(); }).then(function (o) {
+      if (!o.ok || !Array.isArray(o.images)) throw 0;
+      show(o);
+    }).catch(function () { if (!imgs.length) empty(); });
+  }
+  if (api) load(); else empty();
+})();
