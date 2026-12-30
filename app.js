@@ -78,7 +78,7 @@ fetch(C.API_URL,{method:"POST",body:JSON.stringify({action:"quote",quote:o})}).t
       return new Promise(function (ok) {
         var m = new Image(); m.alt = ""; m.referrerPolicy = "no-referrer";
         m.onload = function () { ok(m); }; m.onerror = function () { ok(null); };
-        m.src = "https://lh3.googleusercontent.com/d/" + encodeURIComponent(x.id) + "=w1200?v=" + Number(x.v);
+        m.src = "https://lh3.googleusercontent.com/d/" + encodeURIComponent(x.id) + "=w1200-rw?v=" + Number(x.v);
       });
     })).then(function (all) {
       if (mine !== gen) return;
