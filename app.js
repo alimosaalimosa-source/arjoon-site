@@ -7,6 +7,7 @@ $("#dates").innerHTML=h;
 var bn=$("#boxName");$("#nameTry").addEventListener("input",function(){var v=this.value.trim()||"تمور الواحة";bn.textContent=v;bn.setAttribute("font-size",v.length>16?28:v.length>12?34:42);if(!e.business.dataset.t)e.business.value=this.value.trim()});
 e.business.addEventListener("input",function(){this.dataset.t=1});
 C.GOVERNORATES.forEach(function(g){e.gov.add(new Option(g,g))});
+[].forEach.call(document.querySelectorAll("[data-box]"),function(a){a.addEventListener("click",function(){e.box.value=a.dataset.box})});
 var q=new URLSearchParams(location.search),src=q.get("src")||"";if(src)sessionStorage.setItem("aj_src",src);src=sessionStorage.getItem("aj_src")||"website";
 function lat(v){return String(v).replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)})}
 function id(){var r=sessionStorage.getItem("aj_rid");if(r)return r;var d=new Date(),p=function(n){return("0"+n).slice(-2)},c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",a=new Uint32Array(5),s="";crypto.getRandomValues(a);a.forEach(function(n){s+=c[n%c.length]});r="AJ-"+String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate())+"-"+s;sessionStorage.setItem("aj_rid",r);return r}
